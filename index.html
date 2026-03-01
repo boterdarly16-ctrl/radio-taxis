@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Taxis Surt</title>
+
+<style>
+body{
+font-family:Arial;
+background:#0f172a;
+color:white;
+text-align:center;
+transition:.3s;
+}
+
+.light{
+background:#f1f5f9;
+color:black;
+}
+
+input{
+width:360px;
+padding:14px;
+font-size:20px;
+border-radius:10px;
+border:none;
+}
+
+button{
+padding:12px 18px;
+margin:5px;
+border:none;
+border-radius:10px;
+cursor:pointer;
+color:white;
+font-weight:bold;
+}
+
+.z1{background:#16a34a;}
+.z2{background:#2563eb;}
+.z3{background:#ea580c;}
+.z4{background:#9333ea;}
+.z5{background:#dc2626;}
+
+#resultado{
+font-size:30px;
+margin:20px;
+font-weight:bold;
+}
+
+#historial{
+margin-top:20px;
+padding:10px;
+background:#020617;
+max-height:200px;
+overflow:auto;
+}
+
+.light #historial{
+background:#e2e8f0;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🚖 CENTRAL RADIO TAXIS</h1>
+
+<input id="busqueda"
+placeholder="Escriba o diga el barrio..."
+oninput="buscar()">
+
+<br><br>
+
+<button onclick="voz()">🎤 Hablar</button>
+<button onclick="cambiarTema()">🌙/☀️ Tema</button>
+
+<h2 id="contador">Servicios hoy: 0</h2>
+
+<div id="resultado"></div>
+
+<h3>Paraderos</h3>
+
+<button class="z1" onclick="zona('Paradero #1 Metro')">#1 Metro</button>
+<button class="z2" onclick="zona('Paradero #2 Biomax')">#2 Biomax</button>
+<button class="z3" onclick="zona('Paradero #3 Terminal')">#3 Terminal</button>
+<button class="z4" onclick="zona('Paradero #4 Galería')">#4 Galería</button>
+<button class="z5" onclick="zona('Paradero #5 Solarte')">#5 Solarte</button>
+<button class="z1" onclick="zona('Paradero #6 Hospital')">#6 Hospital</button>
+<button class="z2" onclick="zona('Paradero #7 Los Pinos')">#7 Los Pinos</button>
+<button class="z3" onclick="zona('Paradero #8 Paraíso')">#8 Paraíso</button>
+<button class="z4" onclick="zona('Paradero #9 Rincón')">#9 Rincón</button>
+
+<div id="historial">
+<h3>📋 Historial</h3>
+<ul id="lista"></ul>
+</div>
+
+<script>
+
+/* =========================
+   BASE COMPLETA DE BARRIOS
+   (extraída del PDF)
+========================= */
+
+const paraderos = {
+"ciudad la boyos":"Paradero #4 La Galería",
+"la esperanza":"Paradero #4 La Galería",
+"villa del prado":"Paradero #4 La Galería",
+"el porvenir":"Paradero #4 La Galería",
+"13 de agosto":"Paradero #4 La Galería",
+"1 de mayo":"Paradero #4 La Galería",
+"20 de julio":"Paradero #4 La Galería",
+"cristales etapa 2":"Paradero #4 La Galería",
+"popular":"Paradero #4 La Galería",
+"cristo rey":"Paradero #4 La Galería",
+"calamo etapa 1 y 2":"Paradero #4 La Galería",
+
+"divino niño":"Paradero #7 Los Pinos",
+"los pinos":"Paradero #7 Los Pinos",
+"las americas":"Paradero #7 Los Pinos",
+"villas de san roque":"Paradero #7 Los Pinos",
+"manhattan":"Paradero #7 Los Pinos",
+"torres de san miguel":"Paradero #7 Los Pinos",
+"urbanizacion villa maria":"Paradero #7 Los Pinos",
+"villa de la esperanza":"Paradero #7 Los Pinos",
+"las acacias":"Paradero #7 Los Pinos",
+"santa martha":"Paradero #7 Los Pinos",
+"el tesoro":"Paradero #7 Los Pinos",
+"la inmaculada":"Paradero #7 Los Pinos",
+"cristales etapa 1":"Paradero #7 Los Pinos",
+"el encanto":"Paradero #7 Los Pinos",
+"simon bolivar":"Paradero #7 Los Pinos",
+"juan de dios":"Paradero #7 Los Pinos",
+"brisas del guarapas":"Paradero #7 Los Pinos",
+"altos del magdalena":"Paradero #7 Los Pinos",
+"san mateo":"Paradero #7 Los Pinos",
+"conjunto santa clara":"Paradero #7 Los Pinos",
+"halcones":"Paradero #7 Los Pinos",
+"villa matilde":"Paradero #7 Los Pinos",
+"colegio nacional":"Paradero #7 Los Pinos",
+"colegio la normal":"Paradero #7 Los Pinos",
+"colegio departamental":"Paradero #7 Los Pinos",
+
+"san andres":"Paradero #2 Biomax",
+"antonio naranjo":"Paradero #2 Biomax",
+"los naranjos":"Paradero #2 Biomax",
+"los cambulos":"Paradero #2 Biomax",
+"conjunto santa ana":"Paradero #2 Biomax",
+"timanco":"Paradero #2 Biomax",
+"bosques del pinar":"Paradero #2 Biomax",
+"villas de san carlos":"Paradero #2 Biomax",
+"villas de san diego":"Paradero #2 Biomax",
+"villas de san miguel":"Paradero #2 Biomax",
+"portal del norte":"Paradero #2 Biomax",
+"los laureles":"Paradero #2 Biomax",
+"villa sofia etapa 1 y 2":"Paradero #2 Biomax",
+"la isabella":"Paradero #2 Biomax",
+"san rafael":"Paradero #2 Biomax",
+"los andes":"Paradero #2 Biomax",
+"el metro":"Paradero #2 Biomax",
+"campo real":"Paradero #2 Biomax",
+"villas del cauca":"Paradero #2 Biomax",
+"bugambiles":"Paradero #2 Biomax",
+"calderon heredia":"Paradero #2 Biomax",
+"entre avenidas":"Paradero #2 Biomax",
+"conjunto jardin de la sierra":"Paradero #2 Biomax",
+"conjunto terra":"Paradero #2 Biomax",
+"conjunto cipres":"Paradero #2 Biomax",
+"urbanizacion palma dorada":"Paradero #2 Biomax",
+"natura":"Paradero #2 Biomax",
+
+"arandanos":"Paradero #3 Terminal",
+"santa monica":"Paradero #3 Terminal",
+"tequendama":"Paradero #3 Terminal",
+"lara bonilla":"Paradero #3 Terminal",
+"sucre norte":"Paradero #3 Terminal",
+"torres del lara":"Paradero #3 Terminal",
+"hotel los corceles":"Paradero #3 Terminal",
+"hotel los angeles":"Paradero #3 Terminal",
+"la playa":"Paradero #3 Terminal",
+"cementerio":"Paradero #3 Terminal",
+"salida hacia timana":"Paradero #3 Terminal",
+"la estancia":"Paradero #3 Terminal",
+"f8":"Paradero #3 Terminal",
+"f9":"Paradero #3 Terminal",
+"f10":"Paradero #3 Terminal",
+
+"san antonio":"Paradero #1 Metro",
+"sucre centro":"Paradero #1 Metro",
+"los guaduales":"Paradero #1 Metro",
+"agua blanca":"Paradero #1 Metro",
+"urbanizacion los cachingos":"Paradero #1 Metro",
+"quinta real":"Paradero #1 Metro",
+"urbanizacion ahambra":"Paradero #1 Metro",
+"urbanizacion cantabria":"Paradero #1 Metro",
+"altos de cantabria":"Paradero #1 Metro",
+"colinas de la primavera":"Paradero #1 Metro",
+"palacio de justicia":"Paradero #1 Metro",
+"fogon de oro":"Paradero #1 Metro",
+"el gran pollo":"Paradero #1 Metro",
+"sena":"Paradero #1 Metro",
+"servientrega calle 9":"Paradero #1 Metro",
+
+"hotel napoles":"Paradero #1 Metro",
+"hotel suramericano":"Paradero #1 Metro",
+"hotel ejecutivo":"Paradero #1 Metro",
+"hotel preferencial":"Paradero #1 Metro",
+"hoteles de la 8":"Paradero #1 Metro",
+"hotel lina vanesa":"Paradero #1 Metro",
+"hotel casa oval":"Paradero #1 Metro",
+"hotel la casona":"Paradero #1 Metro",
+"club social":"Paradero #1 Metro",
+
+"balvanera":"Paradero #6 Hospital",
+"manzanares":"Paradero #6 Hospital",
+"quinche":"Paradero #6 Hospital",
+"quintas de san luis":"Paradero #6 Hospital",
+"el eden etapa 2":"Paradero #6 Hospital",
+"los lagos":"Paradero #6 Hospital",
+"las villas":"Paradero #6 Hospital",
+"venecia oeste":"Paradero #6 Hospital",
+"las margaritas":"Paradero #6 Hospital",
+"leon trece":"Paradero #6 Hospital",
+"la bombonera":"Paradero #6 Hospital",
+"bosques de la rivera":"Paradero #6 Hospital",
+"los cedros":"Paradero #6 Hospital",
+"centenario":"Paradero #6 Hospital",
+"liceo andaqui":"Paradero #6 Hospital",
+"usco":"Paradero #6 Hospital",
+"libertador":"Paradero #6 Hospital",
+"barrio la isla":"Paradero #6 Hospital",
+"hotel guaitipan":"Paradero #6 Hospital",
+"ips confamiliar":"Paradero #6 Hospital",
+"rx del huila":"Paradero #6 Hospital",
+
+"portal del oriente":"Paradero #8 Paraiso",
+"los nogales":"Paradero #8 Paraiso",
+"la gaitana":"Paradero #8 Paraiso",
+"la pradera":"Paradero #8 Paraiso",
+"los rosales":"Paradero #8 Paraiso",
+"villa catalina":"Paradero #8 Paraiso",
+"andalucia":"Paradero #8 Paraiso",
+"villas de san gabriel":"Paradero #8 Paraiso",
+"el paraiso":"Paradero #8 Paraiso",
+"el eden etapa 1":"Paradero #8 Paraiso",
+"compartir":"Paradero #8 Paraiso",
+"portobello":"Paradero #8 Paraiso",
+"villas del tesoro":"Paradero #8 Paraiso",
+"venecia este":"Paradero #8 Paraiso",
+
+"madelena":"Paradero #5 Solarte",
+"antonio nariño":"Paradero #5 Solarte",
+"aldea de la libertad":"Paradero #5 Solarte",
+"bajo solarte":"Paradero #5 Solarte",
+"urbanizacion san carlos":"Paradero #5 Solarte",
+"torres de san pedro":"Paradero #5 Solarte",
+"torres de solarte":"Paradero #5 Solarte",
+"conjunto las gaviotas":"Paradero #5 Solarte",
+"bosques de las orquideas":"Paradero #5 Solarte",
+"emaya":"Paradero #5 Solarte",
+"campos de normandia":"Paradero #5 Solarte",
+"villa vanesa":"Paradero #5 Solarte",
+"solarte":"Paradero #5 Solarte",
+"siglo 21":"Paradero #5 Solarte",
+"juan pablo 2":"Paradero #5 Solarte",
+"los alamos":"Paradero #5 Solarte",
+"la virginia":"Paradero #5 Solarte",
+"7 de agosto":"Paradero #5 Solarte",
+"la alqueria":"Paradero #5 Solarte",
+"villa consuelo":"Paradero #5 Solarte",
+"colinas de la terraza":"Paradero #5 Solarte",
+"conjunto la reserva":"Paradero #5 Solarte",
+"santo tomas":"Paradero #5 Solarte",
+"f2":"Paradero #5 Solarte",
+"f3":"Paradero #5 Solarte",
+"f4":"Paradero #5 Solarte",
+"f5":"Paradero #5 Solarte",
+"batallon":"Paradero #5 Solarte",
+"aeropuerto":"Paradero #5 Solarte",
+"valle verde":"Paradero #5 Solarte",
+"panorama":"Paradero #5 Solarte",
+"el jardin":"Paradero #5 Solarte",
+"villa cafe":"Paradero #5 Solarte",
+"san jose":"Paradero #5 Solarte",
+"mirador de la candelaria":"Paradero #5 Solarte",
+"reserva de la candelaria":"Paradero #5 Solarte",
+"la candelaria":"Paradero #5 Solarte",
+"rincon de la candelaria":"Paradero #5 Solarte",
+"balcones de la sabana":"Paradero #5 Solarte",
+"toscana":"Paradero #5 Solarte",
+"montecarlo":"Paradero #5 Solarte",
+"las palmitas":"Paradero #5 Solarte",
+"puertas del sol":"Paradero #5 Solarte",
+"torres del jardin":"Paradero #5 Solarte",
+"torres de almaguer":"Paradero #5 Solarte",
+"tiro de esquina":"Paradero #5 Solarte",
+"colegio montessori":"Paradero #5 Solarte",
+"villas de andalucia":"Paradero #5 Solarte"
+};
+
+/* =========================
+   BUSQUEDA INTELIGENTE
+========================= */
+
+
+function similitud(a,b){
+a=a.toLowerCase(); b=b.toLowerCase();
+let iguales=0;
+for(let i=0;i<Math.min(a.length,b.length);i++){
+if(a[i]==b[i]) iguales++;
+}
+return iguales;
+}
+
+function buscar(){
+
+let texto=document.getElementById("busqueda").value
+.toLowerCase().trim();
+
+if(!texto) return;
+
+let mejor=null;
+let score=0;
+
+for(let barrio in paraderos){
+let s=similitud(texto,barrio);
+if(s>score){
+score=s;
+mejor=barrio;
+}
+}
+
+if(mejor){
+despachar(mejor,paraderos[mejor]);
+}
+}
+
+/* =========================
+   DESPACHO
+========================= */
+
+let servicios=localStorage.servicios
+?parseInt(localStorage.servicios):0;
+
+actualizarContador();
+
+function despachar(barrio,paradero){
+
+document.getElementById("resultado")
+.innerHTML="✅ "+paradero;
+
+sonidoRadio();
+hablar(paradero);
+guardarHistorial(barrio,paradero);
+
+servicios++;
+localStorage.servicios=servicios;
+actualizarContador();
+}
+
+/* =========================
+   SONIDO RADIO
+========================= */
+
+function sonidoRadio(){
+let audio=new Audio(
+"https://actions.google.com/sounds/v1/alarms/beep_short.ogg"
+);
+audio.play();
+}
+
+/* =========================
+   VOZ
+========================= */
+
+function voz(){
+const rec=new (window.SpeechRecognition ||
+window.webkitSpeechRecognition)();
+
+rec.lang="es-ES";
+rec.start();
+
+rec.onresult=e=>{
+let texto=e.results[0][0].transcript;
+document.getElementById("busqueda").value=texto;
+buscar();
+};
+}
+
+
+/* =========================
+   HISTORIAL + BACKUP
+========================= */
+
+function guardarHistorial(barrio,paradero){
+
+let lista=document.getElementById("lista");
+
+let li=document.createElement("li");
+li.textContent=barrio+" → "+paradero;
+
+lista.prepend(li);
+
+localStorage.historial=lista.innerHTML;
+}
+
+if(localStorage.historial){
+document.getElementById("lista").innerHTML=
+localStorage.historial;
+}
+
+/* =========================
+   CONTADOR
+========================= */
+
+function actualizarContador(){
+document.getElementById("contador")
+.innerText="Servicios hoy: "+servicios;
+}
+
+/* =========================
+   TEMA
+========================= */
+
+function cambiarTema(){
+document.body.classList.toggle("light");
+}
+
+/* =========================
+   BOTONES ZONA
+========================= */
+
+function zona(nombre){
+document.getElementById("resultado")
+.innerHTML="Zona activa: "+nombre;
+}
+
+</script>
+</body>
+</html>
